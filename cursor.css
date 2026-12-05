@@ -1,0 +1,54 @@
+/* Descendants inherit the tool of their control, including artwork inside cards. */
+:root { --mouse-tool: arrow; }
+:where(h1,h2,h3,p,dt,dd,li,textarea,input:not([type]),input[type="email"],input[type="text"],[contenteditable="true"]) { --mouse-tool: text; }
+:where(button,select,[role="button"],[role="option"],label[for]) { --mouse-tool: action; }
+a[href] { --mouse-tool: link; }
+.card { --mouse-tool: inspect; }
+.theme-options label,.setting-row,.switch,input:is([type="radio"],[type="checkbox"]) { --mouse-tool: toggle-off; }
+:is(.theme-options label,.setting-row,.switch):has(input:checked),input:is([type="radio"],[type="checkbox"]):checked { --mouse-tool: toggle-on; }
+summary,[aria-expanded="false"] { --mouse-tool: expand; }
+details[open]:not(.folded) > summary,[aria-expanded="true"] { --mouse-tool: collapse; }
+input[type="range"] { --mouse-tool: slide; }
+#controller { --mouse-tool: grab; }
+.gallery button,.award button,#zoom-in,.lightbox.loaded { --mouse-tool: zoom-in; }
+.lightbox.can-pan { --mouse-tool: grab; }
+#zoom-out { --mouse-tool: zoom-out; }
+#zoom-fit { --mouse-tool: fit; }
+.close { --mouse-tool: close; }
+.player video,.playback button:first-child { --mouse-tool: playback; }
+#deck-prev { --mouse-tool: previous; }
+#deck-next { --mouse-tool: next; }
+
+/* Only hide the system cursor while the custom pointer is actually on screen. */
+html.mouse-visible,html.mouse-visible *,html.mouse-visible dialog::backdrop { cursor:none !important; }
+.portfolio-cursor {
+  position:fixed; inset:0 auto auto 0; margin:0; padding:0; border:0;
+  inline-size:2.5rem; block-size:2.5rem; overflow:visible; background:transparent;
+  pointer-events:none; user-select:none; will-change:transform;
+  --phosphor:#afffc9; --enamel:#13271f; --rim:#07110c;
+  view-transition-name:portfolio-cursor;
+}
+[data-theme="light"] .portfolio-cursor { --phosphor:#caffd9; --enamel:#123826; --rim:#062014; }
+.portfolio-cursor svg { display:block; width:100%; height:100%; overflow:visible; }
+.portfolio-cursor .glyph {
+  opacity:0; transform:scale(.82); transition:opacity 100ms linear,transform 125ms cubic-bezier(.22,.8,.24,1),fill .18s,stroke .18s;
+  fill:var(--enamel); stroke:var(--phosphor); stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round;
+}
+.portfolio-cursor .glyph.current { opacity:1; transform:scale(1); }
+.portfolio-cursor .line { fill:none; }
+.portfolio-cursor .lit { fill:var(--phosphor); stroke:none; }
+.portfolio-cursor .rim { filter:url("#mouse-outline"); }
+.portfolio-cursor .edge-color { flood-color:var(--rim); }
+.portfolio-cursor .busy-wheel { animation:cursor-turn 1.15s linear infinite; animation-play-state:paused; }
+.portfolio-cursor .current .busy-wheel { animation-play-state:running; }
+@keyframes cursor-turn { to { transform:rotate(360deg); } }
+::view-transition-group(portfolio-cursor) { display:none; }
+/* A hardware cursor stays live while the browser displays its page snapshots. */
+html.mouse-visible::view-transition,
+html.mouse-visible:active-view-transition,
+html.mouse-visible:active-view-transition *,
+html.mouse-visible:active-view-transition dialog::backdrop { cursor:url("images/cursor-busy.svg") 16 16,progress !important; }
+@media (forced-colors:active) {
+  .portfolio-cursor { display:none !important; }
+  html.mouse-visible,html.mouse-visible *,html.mouse-visible dialog::backdrop { cursor:revert !important; }
+}

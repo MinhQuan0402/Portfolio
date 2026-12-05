@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 50" role="img" aria-labelledby="title">
+  <title id="title">Minh Quan — MQ monogram</title>
+  <rect width="80" height="50" rx="8" fill="#81f9a2"/>
+  <g fill="#0c100e">
+    <path d="M8 37V11h6l9 12 9-12h6v26h-7V22l-8 11-8-11v15Z"/>
+    <path fill-rule="evenodd" d="M57 10.5c8.4 0 14.5 5.5 14.5 13.7S65.4 38 57 38s-14.5-5.6-14.5-13.8S48.6 10.5 57 10.5Zm0 6.3c-4.5 0-7.5 2.9-7.5 7.4s3 7.5 7.5 7.5 7.5-3 7.5-7.5-3-7.4-7.5-7.4Z"/>
+    <path d="M55.5 26h7.7l11.5 15h-8Z"/>
+  </g>
+</svg>

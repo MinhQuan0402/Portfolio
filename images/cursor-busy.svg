@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32">
+  <defs>
+    <path id="arcs" d="M-8 4A9 9 0 0 1 4-8M8-4A9 9 0 0 1-4 8"/>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <use href="#arcs" stroke="#07110c" stroke-width="4"/>
+    <use href="#arcs" stroke="#afffc9" stroke-width="1.7"/>
+  </g>
+  <path d="m0-3 3 3-3 3-3-3Z" fill="#afffc9" stroke="#07110c"/>
+</svg>

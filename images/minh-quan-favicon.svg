@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-labelledby="title">
+  <title id="title">Minh Quan</title>
+  <rect width="16" height="16" rx="2" fill="#81f9a2"/>
+  <g fill="#0c100e">
+    <path d="M1 12V4h1.6L4 6.8 5.4 4H7v8H5.4V7.3L4 10 2.6 7.3V12Z"/>
+    <path fill-rule="evenodd" d="M11.5 3.7C13.8 3.7 15 5.3 15 8s-1.2 4.3-3.5 4.3S8 10.7 8 8s1.2-4.3 3.5-4.3Zm0 1.8c-1.2 0-1.7.9-1.7 2.5s.5 2.5 1.7 2.5 1.7-.9 1.7-2.5-.5-2.5-1.7-2.5Z"/>
+    <path d="M11 8.5h1.7L15.6 14h-2.1Z"/>
+  </g>
+</svg>
