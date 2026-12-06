@@ -459,6 +459,14 @@ function loadCaptcha() {
   const script = document.createElement('script');
   script.id = 'captcha-script';
   window.onPortfolioCaptchaReady = () => {
+    // Focus inside Google's iframe does not always match :focus-within in the host page.
+    function syncCaptchaFocus() {
+      requestAnimationFrame(()=>{
+        captcha.classList.toggle('has-focus',document.hasFocus() && captcha.contains(document.activeElement));
+      });
+    }
+    window.addEventListener('focus',syncCaptchaFocus,true);
+    window.addEventListener('blur',syncCaptchaFocus,true);
     // Google fixes the size at render time. Keep the same checkbox when the form resizes.
     new ResizeObserver(([entry])=>{
       const width=entry.contentRect.width;

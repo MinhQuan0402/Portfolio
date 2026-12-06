@@ -161,7 +161,38 @@ summary { cursor: pointer; font: 0.75rem/1.7 var(--mono); }
 .contact-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .contact-actions .button { padding-inline: 1.6em; margin-inline-start: auto; }
 /* Google's iframe sets its own theme; let its transparent edges show the form background. */
-#captcha { flex: none; line-height: 0; color-scheme: light; }
+#captcha {
+  --frame-gap: .32rem;
+  --frame-edge: color-mix(in srgb, var(--green) 28%, var(--edge));
+  position: relative; flex: none; line-height: 0; color-scheme: light;
+}
+#captcha:not(:empty) {
+  border-radius: .2rem; background: var(--bg);
+  box-shadow: 0 0 0 var(--frame-gap) var(--bg), 0 0 0 calc(var(--frame-gap) + 1px) var(--frame-edge);
+  transition: box-shadow .2s ease-out, background-color .2s ease-out;
+}
+#captcha:not(:empty)::before, #captcha:not(:empty)::after {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  inline-size: .8rem; block-size: .48rem; border-style: solid; border-color: var(--green); opacity: .7;
+  transition: opacity .2s ease-out, transform .2s ease-out;
+}
+#captcha::before {
+  top: calc(-1 * var(--frame-gap) - 1px); left: calc(-1 * var(--frame-gap) - 1px);
+  border-width: 2px 0 0 2px; border-top-left-radius: .2rem; transform-origin: top left;
+}
+#captcha::after {
+  right: calc(-1 * var(--frame-gap) - 1px); bottom: calc(-1 * var(--frame-gap) - 1px);
+  border-width: 0 2px 2px 0; border-bottom-right-radius: .2rem; transform-origin: bottom right;
+}
+#captcha:is(:focus-within,.has-focus) {
+  box-shadow: 0 0 0 var(--frame-gap) var(--bg), 0 0 0 calc(var(--frame-gap) + 2px) var(--green),
+    0 0 .95rem color-mix(in srgb, var(--green) 35%, transparent);
+}
+#captcha:is(:focus-within,.has-focus)::before, #captcha:is(:focus-within,.has-focus)::after { opacity: 1; transform: scale(1.15); }
+@media (forced-colors: active) {
+  #captcha:not(:empty) { outline: 1px solid CanvasText; outline-offset: var(--frame-gap); }
+  #captcha:is(:focus-within,.has-focus) { outline: 2px solid Highlight; }
+}
 #captcha iframe { display: block; border-radius: .2rem; }
 #captcha:empty { min-block-size: 78px; }
 #captcha[hidden] + .button { flex: 1; }
