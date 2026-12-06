@@ -447,9 +447,12 @@ questionInput.addEventListener('keydown',event=>{
 resetChat();
 
 let captchaWidget;
+const captcha = $('#captcha');
+function clearCaptchaGlow() {
+  captcha.classList.remove('is-verified');
+}
 function loadCaptcha() {
   if ($('#captcha-script')) return;
-  const captcha = $('#captcha');
   if (location.protocol==='file:') {
     captcha.hidden=true;
     $('#contact-form button[type="submit"]').textContent='Open email draft ↗';
@@ -475,7 +478,9 @@ function loadCaptcha() {
         captchaWidget=grecaptcha.render(captcha,{
           sitekey:'6LcmVB8tAAAAADEcAdj2VbdDB-bESqcxXCGHhU_o',
           theme:document.documentElement.dataset.theme,
-          size:width>=304?'normal':'compact'
+          size:width>=304?'normal':'compact',
+          callback:()=>captcha.classList.add('is-verified'),
+          'expired-callback':clearCaptchaGlow
         });
       }
       const widgetWidth=captcha.firstElementChild?.offsetWidth;
@@ -496,6 +501,7 @@ $('#contact-form').addEventListener('submit',async e=>{
     return;
   }
   if (captchaWidget===undefined || !grecaptcha.getResponse(captchaWidget)) {
+    clearCaptchaGlow();
     showStatus(status,'Please complete the verification, or use the email link.');
     return;
   }
@@ -510,6 +516,7 @@ $('#contact-form').addEventListener('submit',async e=>{
   } catch {
     showStatus(status,'Your message could not be sent. Try again or use the email link.');
   } finally {
+    clearCaptchaGlow();
     grecaptcha.reset(captchaWidget);
     button.disabled=false;
     button.removeAttribute('aria-busy');
