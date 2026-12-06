@@ -168,7 +168,13 @@
           <h2>Send a message</h2><label>Your name<input required name="name" autocomplete="name"></label><label>Email address<input required type="email" name="email" autocomplete="email"></label>
           <label id="subject-label" for="subject">Subject</label><div class="subject-control"><select id="subject" name="_subject" required><option value="">Choose a topic</option><option>Job / Internship Opportunity</option><option>Collaboration on a Game</option><option>Freelance Project</option><option>General Inquiry</option><option>Just saying hi!</option></select></div>
           <label>Message<textarea required name="message" rows="4"></textarea></label>
-          <div id="captcha"></div><button type="submit" class="button primary">Send message ↗</button><output id="form-status" aria-live="polite"></output>
+          <div class="contact-footer">
+            <div class="contact-actions">
+              <div id="captcha"></div>
+              <button type="submit" class="button primary">Send message ↗</button>
+            </div>
+            <output id="form-status" aria-live="polite"></output>
+          </div>
         </form>
       </div>
     </section>

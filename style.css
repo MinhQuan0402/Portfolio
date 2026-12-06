@@ -156,7 +156,23 @@ summary { cursor: pointer; font: 0.75rem/1.7 var(--mono); }
 .contact-layout { margin-top: 1.5625rem; }
 .contact-email { color: var(--green); font-size: clamp(1rem,2vw,1.6875rem); letter-spacing: -.04em; overflow-wrap: anywhere; }
 .socials { margin-block: 1.125rem; font: 0.75rem var(--mono); color: var(--soft); }
-.contact-form { display: grid; padding: clamp(1.25rem,3vw,2.5rem); gap: 1.0625rem; }
+.contact-form { display: grid; container: contact-form / inline-size; padding: clamp(1.25rem,3vw,2.5rem); gap: 1.0625rem; }
+.contact-footer { border-block-start: 1px solid var(--line); padding-block-start: 1rem; }
+.contact-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.contact-actions .button { padding-inline: 1.6em; margin-inline-start: auto; }
+/* Google's iframe sets its own theme; let its transparent edges show the form background. */
+#captcha { flex: none; line-height: 0; color-scheme: light; }
+#captcha iframe { display: block; border-radius: .2rem; }
+#captcha:empty { min-block-size: 78px; }
+#captcha[hidden] + .button { flex: 1; }
+#form-status { display: block; }
+#form-status:not(:empty) { margin-block-start: .75rem; }
+@container contact-form (inline-size < 30rem) {
+  .contact-actions { flex-direction: column; }
+  .contact-actions .button { align-self: stretch; margin-inline-start: 0; }
+}
+/* Reserve the native compact checkbox height while its iframe loads. */
+@container contact-form (inline-size < 304px) { #captcha:empty { min-block-size: 144px; } }
 .contact-form label { display: grid; gap: 0.4375rem; font: 0.75rem var(--mono); }
 .contact-form :is(input,textarea,select) { color: var(--ink); background: var(--bg); border: 1px solid #445347; border-radius: 3px; padding: 0.75rem; width: 100%; }
 textarea { resize: vertical; }

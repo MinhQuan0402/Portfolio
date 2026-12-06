@@ -449,7 +449,9 @@ resetChat();
 let captchaWidget;
 function loadCaptcha() {
   if ($('#captcha-script')) return;
+  const captcha = $('#captcha');
   if (location.protocol==='file:') {
+    captcha.hidden=true;
     $('#contact-form button[type="submit"]').textContent='Open email draft ↗';
     showStatus($('#form-status'),'This local preview opens the message in your email app.');
     return;
@@ -457,7 +459,20 @@ function loadCaptcha() {
   const script = document.createElement('script');
   script.id = 'captcha-script';
   window.onPortfolioCaptchaReady = () => {
-    captchaWidget = grecaptcha.render('captcha',{sitekey:'6LcmVB8tAAAAADEcAdj2VbdDB-bESqcxXCGHhU_o',theme:'dark',size:'compact'});
+    // Google fixes the size at render time. Keep the same checkbox when the form resizes.
+    new ResizeObserver(([entry])=>{
+      const width=entry.contentRect.width;
+      if (!width) return;
+      if (captchaWidget===undefined) {
+        captchaWidget=grecaptcha.render(captcha,{
+          sitekey:'6LcmVB8tAAAAADEcAdj2VbdDB-bESqcxXCGHhU_o',
+          theme:document.documentElement.dataset.theme,
+          size:width>=304?'normal':'compact'
+        });
+      }
+      const widgetWidth=captcha.firstElementChild?.offsetWidth;
+      if (widgetWidth) captcha.style.zoom=String(Math.min(1,width/widgetWidth));
+    }).observe(captcha.parentElement);
   };
   script.src='https://www.google.com/recaptcha/api.js?onload=onPortfolioCaptchaReady&render=explicit';
   script.onerror=()=>{showStatus($('#form-status'),'Verification could not load. You can contact Quan using the email link.');script.remove();};
