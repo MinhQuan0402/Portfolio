@@ -10,13 +10,15 @@
   <title>Minh Quan — Game Developer</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="education.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="terminal.css">
   <link rel="stylesheet" href="cursor.css">
   <script src="preferences.js"></script>
   <script src="portfolio-data.js" defer></script>
   <script src="motion.js" defer></script>
   <script src="photo-viewer.js" defer></script>
-  <script src="controls.js" defer></script><script src="main.js" defer></script>
+  <script src="controls.js" defer></script><script src="education.js" defer></script><script src="main.js" defer></script>
   <script src="controller.js" defer></script>
   <script src="experience.js" defer></script>
   <script src="cursor.js" defer></script>
@@ -107,25 +109,61 @@
           <details class="inventory" open><summary>Abilities</summary><div class="tags"><span>Gameplay systems</span><span>AI behaviour</span><span>Web development</span><span>XR</span><span>Shaders</span></div></details>
           <details class="inventory"><summary>Side quests</summary><p>Playing the flute, game design, video games, cooking, singing and films.</p></details>
         </section>
-        <div class="chat-panel crt"><div class="panel-head"><span class="micro"><i class="signal"></i> Terminal / profile.sh</span><button class="quiet" id="reset-chat">Reset chat</button></div>
-          <p class="terminal-hint">Ask a question or type <kbd>help</kbd> for commands.</p>
-          <div class="messages" id="messages" role="log" aria-label="Conversation" aria-live="polite"></div>
-          <div class="suggestions" id="suggestions"></div>
-          <form id="chat-form"><label for="question" class="sr-only">Your question or terminal command</label><span class="prompt-glyph" aria-hidden="true">guest:~$</span><input id="question" maxlength="500" autocomplete="off" placeholder="Ask about my work…"><button class="send" aria-label="Send question">↵</button></form>
-        </div>
+        <section class="chat-panel crt" aria-labelledby="terminal-title">
+          <div class="cli-bar">
+            <span class="cli-path"><b aria-hidden="true">›_</b><span class="cli-directory">~/quan/</span><strong>profile.sh</strong></span>
+            <button class="quiet" id="reset-chat" type="button"><span aria-hidden="true">↺</span> Reset chat</button>
+          </div>
+          <div class="terminal-screen" id="terminal-screen" role="region" aria-label="Scrollable terminal transcript" tabindex="0">
+            <div class="cli-welcome">
+              <div class="cli-heading"><p>Portfolio guide</p><h2 id="terminal-title">Quan CLI</h2></div>
+              <div class="cli-handheld" aria-hidden="true"><span class="handheld-screen">›<i>_</i></span><span class="handheld-controls"></span></div>
+            </div>
+            <div class="messages" id="messages" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions"></div>
+          </div>
+          <div id="suggestions" class="cli-topics" role="group" aria-label="Suggested questions"></div>
+          <div class="cli-input-area">
+            <div id="command-menu" class="command-menu" inert>
+              <ul id="command-options" role="listbox" aria-label="Portfolio commands"></ul>
+            </div>
+            <form id="chat-form">
+              <label for="question" class="sr-only">Your question or portfolio command</label><span class="prompt-glyph" aria-hidden="true">❯</span>
+              <input id="question" role="combobox" aria-autocomplete="list" aria-controls="command-options" aria-expanded="false" aria-describedby="terminal-keys" maxlength="500" autocomplete="off" enterkeyhint="send" placeholder="Ask or type /">
+              <button class="send" type="submit" aria-label="Send question">↵</button>
+            </form>
+          </div>
+          <div class="cli-footer">
+            <span class="cli-state" id="cli-state" role="status">Ready</span>
+            <span id="terminal-keys"><kbd>↑↓</kbd> history</span>
+            <button type="button" id="command-toggle" aria-controls="command-options" aria-expanded="false"><kbd>/</kbd> Commands</button>
+          </div>
+        </section>
       </div>
     </section>
     <section id="education" class="page shell block" hidden>
-      <p class="eyebrow slash">Education</p><h1>Learning path<span class="green">.</span></h1>
-      <p class="lead">Three stages in my journey from building with blocks to programming games and graphics.</p>
-      <div id="journey"><div class="journey-pin"><div class="journey-bar"><span class="micro">Journey log</span><div id="chapter-nav" aria-label="Education chapters"></div></div><div id="timeline"></div><div class="journey-progress" aria-hidden="true"><i></i></div></div></div>
-      <div class="section-heading"><h2>Achievements<span class="green">.</span></h2></div><div id="awards"></div>
+      <div class="education-intro">
+        <header><p class="eyebrow slash">Education</p><h1>Learning <em>path.</em></h1>
+          <p class="lead">I started by snapping blocks together in Scratch. Today I build combat systems, shaders and game worlds at Nanyang Polytechnic.</p>
+        </header>
+        <figure class="education-reel" aria-label="Director’s List ceremony photos">
+          <button class="reel-screen" type="button" aria-label="Enlarge ceremony photo"><span aria-hidden="true" class="reel-zoom">⤢</span></button>
+          <figcaption class="reel-caption"><span><strong>Director’s List</strong><span id="reel-term"></span></span>
+            <span class="reel-controls"><span id="reel-frames" role="group" aria-label="Choose a photo"></span><button type="button" id="reel-play" aria-label="Pause slideshow"></button></span>
+          </figcaption>
+        </figure>
+      </div>
+      <section id="journey" aria-labelledby="journey-heading">
+        <div class="journey-bar"><h2 id="journey-heading">School chapters</h2><div id="chapter-nav" role="group" aria-label="Education chapters"></div></div>
+        <div id="timeline" role="region" aria-labelledby="journey-heading"></div>
+        <div class="journey-progress" aria-hidden="true"><i></i></div>
+      </section>
+      <section class="achievement-archive" aria-labelledby="achievement-heading"><h2 id="achievement-heading">Achievements<span class="green">.</span></h2><div id="awards"></div></section>
     </section>
     <section id="contact" class="page shell block" hidden>
       <p class="eyebrow slash">Contact</p><h1>Let’s talk<span class="green">.</span></h1>
       <div class="contact-layout"><div><p class="lead">Have a gameplay role, internship or a game in mind? I’d love to hear about the team and what you’re building.</p>
         <a class="contact-email" href="mailto:ngminhquan.2004@gmail.com">ngminhquan.2004@gmail.com ↗</a>
-        <div class="socials"><a href="https://www.linkedin.com/in/nguyen-quan-8a31b217a/">LinkedIn ↗</a><a href="https://github.com/MinhQuan0402">GitHub ↗</a><a href="https://www.instagram.com/ng._mq/">Instagram ↗</a><a href="https://www.facebook.com/share/17N4FXkfNk/">Facebook ↗</a></div></div>
+        <div class="socials"><a href="https://www.linkedin.com/in/nguyen-quan-8a31b217a/">LinkedIn ↗</a><a href="https://github.com/MinhQuan0402">GitHub ↗</a><a href="https://www.instagram.com/ng._mq/">Instagram ↗</a><a href="https://www.facebook.com/share/17N4FXkfNk/">Facebook ↗</a><a href="https://linktr.ee/ng.mq">Linktree ↗</a></div></div>
         <form id="contact-form" action="https://formspree.io/f/mlgpbjja" method="post" class="contact-form">
           <h2>Send a message</h2><label>Your name<input required name="name" autocomplete="name"></label><label>Email address<input required type="email" name="email" autocomplete="email"></label>
           <label id="subject-label" for="subject">Subject</label><div class="subject-control"><select id="subject" name="_subject" required><option value="">Choose a topic</option><option>Job / Internship Opportunity</option><option>Collaboration on a Game</option><option>Freelance Project</option><option>General Inquiry</option><option>Just saying hi!</option></select></div>

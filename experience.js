@@ -153,73 +153,8 @@ function initShowcase() {
   update();
 }
 
-function initJourney() {
-  const journey=$('#journey'), pin=$('.journey-pin'), track=$('#timeline');
-  const chapters=[...track.children], nav=$('#chapter-nav');
-  let distance=0, pinned=false, frame=0;
-  function offset() {return journey.getBoundingClientRect().top+window.scrollY;}
-  function jump(index, animate=true) {
-    const behavior=animate && !displayPreferences.reduced?'smooth':'instant';
-    if (pinned) window.scrollTo({top:offset()+index*track.clientWidth,behavior});
-    else chapters[index].scrollIntoView({block:'start',behavior});
-  }
-  const buttons=chapters.map((chapter,index)=>{
-    const button=element('button','',String(index+1).padStart(2,'0'));
-    button.setAttribute('aria-label','Chapter '+(index+1)+', '+EDUCATION_DATA[index].institution);
-    button.addEventListener('click',()=>jump(index));
-    nav.append(button);
-    chapter.addEventListener('focusin',()=>{if (pinned) jump(index);});
-    return button;
-  });
-  function update() {
-    frame=0;
-    if (activePage!=='education') return;
-    let index=0, progress=0;
-    if (pinned) {
-      const travelled=Math.max(0,Math.min(distance,window.scrollY-offset()));
-      track.scrollLeft=travelled;
-      progress=distance?travelled/distance:0;
-      index=Math.round(progress*(chapters.length-1));
-    } else {
-      chapters.forEach((el,i)=>{if (el.getBoundingClientRect().top<=innerHeight*.5) index=i;});
-      progress=index/(chapters.length-1);
-    }
-    journey.style.setProperty('--journey-progress',progress);
-    buttons.forEach((b,i)=>b.setAttribute('aria-current',i===index?'step':'false'));
-  }
-  function layout() {
-    if (activePage!=='education') return;
-    const hasRoom=getComputedStyle(pin).getPropertyValue('--allow-horizontal').trim()==='1';
-    const eligible=hasRoom && !displayPreferences.reduced && document.documentElement.dataset.text!=='large';
-    journey.classList.toggle('horizontal',eligible);
-    const inset=eligible?parseFloat(getComputedStyle(pin).top):0;
-    pinned=eligible && pin.offsetHeight+inset*2<=innerHeight;
-    journey.classList.toggle('horizontal',pinned);
-    distance=pinned?track.scrollWidth-track.clientWidth:0;
-    journey.style.height=pinned?(distance+pin.offsetHeight)+'px':'';
-    if (!pinned) track.scrollLeft=0;
-    update();
-  }
-  // An expanded milestone list can exceed the viewport. Keep that chapter readable.
-  track.addEventListener('disclosurelayout',event=>{
-    const chapter=event.target.closest('.school');
-    if (!chapter) return;
-    const wasPinned=pinned;
-    layout();
-    if (wasPinned!==pinned) jump(chapters.indexOf(chapter),false);
-  });
-  window.addEventListener('resize',layout);
-  document.documentElement.addEventListener('transitionend',event=>{
-    if (event.target===document.documentElement && event.propertyName==='font-size') layout();
-  });
-  document.fonts.ready.then(layout);
-  ['portfolio:navigate','displaychange'].forEach(event=>document.addEventListener(event,layout));
-  window.addEventListener('scroll',()=>{if (!frame && activePage==='education') frame=requestAnimationFrame(update);},{passive:true});
-  layout();
-}
 
 document.querySelectorAll('.home-rail').forEach(initHomeStripe);
 initGreeting();
 initHomeChapters();
 initShowcase();
-initJourney();

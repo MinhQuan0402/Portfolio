@@ -198,32 +198,7 @@ $('#project-dialog').addEventListener('close',()=>{
   if (!$('#project-dialog').open) $('#project-detail').replaceChildren();
 });
 
-const chapterNames = ['First experiments','Learning to build','Programming worlds'];
-EDUCATION_DATA.forEach((s,index)=>{
-  const section = element('article','school');
-  const body = element('div');
-  const list = element('ul');
-  list.append(...s.achievements.map(a=>element('li','',a)));
-  const more = element('details');
-  more.append(element('summary','','Skills and milestones'),list);
-  body.append(element('h2','',s.institution),element('h3','',s.degree),element('p','',s.desc),more);
-  const chapter = element('header','chapter-cover');
-  chapter.append(element('span','micro','Chapter 0'+(index+1)),element('strong','',chapterNames[index]),element('span','meta',s.period));
-  const tags = element('div','tags chapter-tags');
-  tags.append(...s.tags.slice(0,4).map(tag=>element('span','tag',tag)));
-  body.prepend(tags);
-  section.append(chapter,body);
-  $('#timeline').append(section);
-});
-[...ACHIEVEMENTS_DATA.certificates].reverse().forEach(a=>{
-  const item = element('details','award');
-  const summary = element('summary');
-  summary.append(element('span','',a.year),a.title.trim());
-  const show = element('button','','View certificate ↗');
-  show.addEventListener('click',()=>openMedia(a.src,a.title));
-  item.append(summary,element('p','',a.issuer),element('p','',a.desc),show);
-  $('#awards').append(item);
-});
+initEducation();
 
 // The guide uses the portfolio itself as its source and runs entirely in the browser.
 const topics = [
@@ -236,52 +211,89 @@ const topics = [
   {match:/background|journey|start|yourself|who|where|singapore|story|experience|introduc/i,answer:'Nguyen Minh Quan was born in Vietnam and grew up in Singapore. A 2D Scratch game in 2021 got him into game development. In 2024 he began studying at Nanyang Polytechnic, where he moved into custom renderers, physics and multiplayer systems.',url:'#education',label:'Explore his education'},
   {match:/project|work|example|built|recommend|portfolio/i,answer:'Start with Dark Forest Roguevania for combat programming, Horror Carnival for a shared physics engine, or Around Us for networking. You can also ask me about any project by name.',url:'#projects',label:'Browse the archive'}
 ];
-const prompts = ['How did Quan get started?','What are his skills?','Show me a team project','How can I hire Quan?'];
-const welcome = 'Hi, I’m Quan’s portfolio guide. Ask me what he built, how he got started, or which project to look at first.';
+const terminalCommands = [
+  {name:'/about', description:'How Quan got started', query:'background'},
+  {name:'/projects', description:'Find a project to explore', query:'projects'},
+  {name:'/skills', description:'Languages, engines and tools', query:'skills'},
+  {name:'/team', description:'Quan’s role on a team', query:'team'},
+  {name:'/education', description:'Studies and awards', query:'education'},
+  {name:'/contact', description:'Discuss a role', query:'contact'},
+  {name:'/help', description:'Using this terminal', query:'help'},
+  {name:'/clear', description:'Clear the transcript', query:'clear'}
+];
+const prompts = [
+  ['Background','How did Quan get started?'], ['Skills','What are his skills?'],
+  ['Team project','Show me a team project'], ['Hiring','How can I hire Quan?']
+];
+const welcome = 'Hi, I’m Quan’s portfolio guide. Ask me about his work, or type / to explore.';
+const chatPanel = $('.chat-panel');
+const terminalScreen = $('#terminal-screen');
+const chatLog = $('#messages');
+const questionInput = $('#question');
+const commandMenu = $('#command-menu');
+const commandList = $('#command-options');
+const commandToggle = $('#command-toggle');
 const commandHistory = [];
 let historyIndex = 0;
-let finishPrinting = () => {};
+let historyDraft = '';
+let visibleCommands = [];
+let selectedCommand = 0;
+let finishPrinting;
+
 function say(who,content) {
-  finishPrinting();
+  settleContent(chatLog);
+  finishPrinting?.();
   const message = element('div','message '+who);
   const bubble = element('p');
   const words = element('span','',content.answer);
+  const animate = who==='guide' && activePage==='about' && !displayPreferences.reduced;
+  if (animate) {
+    bubble.append(element('span','sr-only',content.answer));
+    words.setAttribute('aria-hidden','true');
+    words.className='printing';
+    words.textContent='';
+  }
   bubble.append(words);
+  let link;
   if (content.url || content.project) {
-    const link = element('a','',content.label||'Open project file');
+    link = element('a','',content.label||'Open project file');
     if (content.project) {
       link.href = '#projects';
       link.addEventListener('click',e=>{e.preventDefault();openProject(PROJECTS_DATA.find(p=>p.title===content.project));});
     } else link.href = content.url;
+    link.inert=animate;
     bubble.append(element('br'),link);
   }
-  message.append(element('span','speaker',who==='user'?'guest:~$':'quan@portfolio ›'),bubble);
-  const log = $('#messages');
-  settleContent(log);
-  log.append(message);
-  log.scrollTop = log.scrollHeight;
-  if (who==='guide' && activePage==='about' && !displayPreferences.reduced) {
-    const accessible = element('span','sr-only',content.answer);
-    words.before(accessible);
-    words.setAttribute('aria-hidden','true');
-    words.textContent='';
-    let count=0;
-    const timer=setInterval(()=>{
-      const follow=log.scrollHeight-log.scrollTop-log.clientHeight<28;
-      count+=12;
-      words.textContent=content.answer.slice(0,count);
-      if (follow) log.scrollTop=log.scrollHeight;
-      if (count>=content.answer.length) finishPrinting();
-    },24);
-    finishPrinting=()=>{
-      clearInterval(timer);
-      words.textContent=content.answer;
-      finishPrinting=()=>{};
-    };
-  }
+  message.append(element('span','speaker',who==='user'?'guest ❯':'quan.cli'),bubble);
+  const firstMessage=!chatLog.childElementCount;
+  chatLog.append(message);
+  terminalScreen.scrollTop = firstMessage ? 0 : terminalScreen.scrollHeight;
+  if (!animate) return;
+  chatPanel.setAttribute('data-printing','');
+  $('#cli-state').textContent='Writing…';
+  let count=0;
+  const timer=setInterval(()=>{
+    const follow=terminalScreen.scrollHeight-terminalScreen.scrollTop-terminalScreen.clientHeight<28;
+    count+=8;
+    words.textContent=content.answer.slice(0,count);
+    if (count>=content.answer.length) finishPrinting();
+    if (follow && !firstMessage) terminalScreen.scrollTop=terminalScreen.scrollHeight;
+  },24);
+  finishPrinting=()=>{
+    clearInterval(timer);
+    words.textContent=content.answer;
+    words.classList.remove('printing');
+    if (link) link.inert=false;
+    chatPanel.removeAttribute('data-printing');
+    $('#cli-state').textContent='Ready';
+    finishPrinting=undefined;
+  };
 }
-document.addEventListener('displaychange',()=>finishPrinting());
-document.addEventListener('portfolio:navigate',()=>finishPrinting());
+document.addEventListener('displaychange',()=>finishPrinting?.());
+document.addEventListener('portfolio:navigate',()=>{
+  finishPrinting?.();
+  closeCommands();
+});
 const commandTopics = {'whoami':'background','cat background.txt':'background','cat passion.txt':'interests',
   'cat dream.txt':'goals','cat skills.config':'skills','cat projects.json':'projects','cat contact.sh':'contact'};
 function reply(raw) {
@@ -289,16 +301,26 @@ function reply(raw) {
   if (!question) return;
   commandHistory.push(question);
   historyIndex=commandHistory.length;
-  const command=question.toLowerCase();
-  $('#question').value='';
+  historyDraft='';
+  const typed=question.toLowerCase();
+  const command=terminalCommands.find(item=>item.name===typed)?.query || typed;
+  closeCommands();
+  questionInput.value='';
   if (command==='clear') {
-    finishPrinting();
-    replaceWithFade($('#messages'),()=>$('#messages').replaceChildren());
+    finishPrinting?.();
+    replaceWithFade(chatLog,()=>{
+      chatLog.replaceChildren();
+      terminalScreen.scrollTop=0;
+    });
     return;
   }
   say('user',{answer:question});
   if (command==='help' || command==='ls') {
-    say('guide',{answer:command==='help'?'Try whoami, ls, cat <file> or clear. Use ↑ and ↓ to recall earlier questions. You can also ask in plain language.':'background.txt  ·  passion.txt  ·  dream.txt  ·  skills.config  ·  projects.json  ·  contact.sh'});
+    say('guide',{answer:command==='help'?'Type / to browse commands. Use ↑ and ↓ to choose one, Enter to run it, or Esc to close the menu. At the prompt, ↑ and ↓ recall your questions. You can also try whoami, ls, or cat followed by a file name.':'background.txt  ·  passion.txt  ·  dream.txt  ·  skills.config  ·  projects.json  ·  contact.sh'});
+    return;
+  }
+  if (command.startsWith('/')) {
+    say('guide',{answer:'Unknown command. Type / to see the available commands, or ask a question in plain language.'});
     return;
   }
   if (command==='cat passion.txt') {
@@ -316,30 +338,111 @@ function reply(raw) {
     answer = skill ? {answer:summaries[skill.title],project:skill.title} : {answer:'I can answer from Quan’s portfolio. Try asking about team contributions, education, skills or a project such as Horror Carnival.'};
   }
   say('guide',answer);
-  $('#question').value = '';
 }
 function resetChat() {
-  finishPrinting();
+  finishPrinting?.();
+  closeCommands();
   commandHistory.length=0;
   historyIndex=0;
-  $('#question').value = '';
-  replaceWithFade($('#messages'),()=>{
-    $('#messages').replaceChildren();
+  historyDraft='';
+  questionInput.value='';
+  replaceWithFade(chatLog,()=>{
+    chatLog.replaceChildren();
     say('guide',{answer:welcome});
   });
 }
-prompts.forEach(q=>{
-  const button = element('button','',q);
-  button.addEventListener('click',()=>reply(q));
+
+prompts.forEach(([label,question])=>{
+  const button = element('button','',label+' ');
+  button.type='button';
+  button.title=question;
+  const arrow=element('span','','↗');
+  arrow.setAttribute('aria-hidden','true');
+  button.append(arrow);
+  button.addEventListener('click',()=>reply(question));
   $('#suggestions').append(button);
 });
-$('#chat-form').addEventListener('submit',e=>{e.preventDefault();reply($('#question').value);});
+
+function closeCommands() {
+  commandMenu.inert=true;
+  questionInput.setAttribute('aria-expanded','false');
+  commandToggle.setAttribute('aria-expanded','false');
+  questionInput.removeAttribute('aria-activedescendant');
+}
+function selectCommand(index) {
+  selectedCommand=index;
+  const options=commandList.children;
+  for (let i=0;i<options.length;i++) options[i].setAttribute('aria-selected',String(i===index));
+  const current=options[index];
+  questionInput.setAttribute('aria-activedescendant',current.id);
+  const item=current.getBoundingClientRect(), list=commandList.getBoundingClientRect();
+  if (item.bottom>list.bottom) commandList.scrollTop+=item.bottom-list.bottom;
+  else if (item.top<list.top) commandList.scrollTop+=item.top-list.top;
+}
+function openCommands(prefix) {
+  visibleCommands=terminalCommands.filter(command=>command.name.startsWith(prefix.toLowerCase()));
+  if (!visibleCommands.length) { closeCommands(); return; }
+  commandList.replaceChildren(...visibleCommands.map(command=>{
+    const option=element('li');
+    option.id='cli-option-'+command.name.slice(1);
+    option.setAttribute('role','option');
+    option.append(element('strong','',command.name),element('span','',command.description));
+    option.addEventListener('click',()=>{
+      reply(command.name);
+      questionInput.focus({preventScroll:true});
+    });
+    return option;
+  }));
+  commandMenu.inert=false;
+  questionInput.setAttribute('aria-expanded','true');
+  commandToggle.setAttribute('aria-expanded','true');
+  selectCommand(0);
+}
+commandToggle.addEventListener('click',()=>{
+  if (commandMenu.inert) openCommands('/');
+  else closeCommands();
+  questionInput.focus({preventScroll:true});
+});
+for (const eventName of ['pointerdown','focusin']) {
+  document.addEventListener(eventName,event=>{
+    if (!commandMenu.inert && !event.target.closest('.cli-input-area,#command-toggle')) closeCommands();
+  });
+}
+commandList.addEventListener('mousedown',event=>{
+  if (event.target.closest('[role="option"]')) event.preventDefault();
+});
+questionInput.addEventListener('input',()=>{
+  historyIndex=commandHistory.length;
+  if (/^\/[a-z]*$/i.test(questionInput.value)) openCommands(questionInput.value);
+  else closeCommands();
+});
+$('#chat-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const value=questionInput.value;
+  const useSelection=!commandMenu.inert && (!value || visibleCommands[selectedCommand].name.startsWith(value.toLowerCase()));
+  reply(useSelection ? visibleCommands[selectedCommand].name : value);
+});
 $('#reset-chat').addEventListener('click',resetChat);
-$('#question').addEventListener('keydown',e=>{
-  if (!['ArrowUp','ArrowDown'].includes(e.key) || !commandHistory.length) return;
-  e.preventDefault();
-  historyIndex=Math.max(0,Math.min(commandHistory.length,historyIndex+(e.key==='ArrowUp'?-1:1)));
-  e.target.value=commandHistory[historyIndex]||'';
+questionInput.addEventListener('keydown',event=>{
+  if (event.isComposing) return;
+  const key=event.key;
+  const direction=key==='ArrowUp'?-1:key==='ArrowDown'?1:0;
+  if (!commandMenu.inert) {
+    if (key==='Tab') { closeCommands(); return; }
+    if (key==='Escape') { event.preventDefault(); closeCommands(); return; }
+    if (key==='Enter') { event.preventDefault(); reply(visibleCommands[selectedCommand].name); return; }
+    if (direction) {
+      event.preventDefault();
+      selectCommand((selectedCommand+direction+visibleCommands.length)%visibleCommands.length);
+    }
+    return;
+  }
+  if (!direction || !commandHistory.length) return;
+  event.preventDefault();
+  if (historyIndex===commandHistory.length) historyDraft=questionInput.value;
+  historyIndex=Math.max(0,Math.min(commandHistory.length,historyIndex+direction));
+  questionInput.value=commandHistory[historyIndex]??historyDraft;
+  questionInput.setSelectionRange(questionInput.value.length,questionInput.value.length);
 });
 resetChat();
 

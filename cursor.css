@@ -10,7 +10,7 @@ summary,[aria-expanded="false"] { --mouse-tool: expand; }
 details[open]:not(.folded) > summary,[aria-expanded="true"] { --mouse-tool: collapse; }
 input[type="range"] { --mouse-tool: slide; }
 #controller { --mouse-tool: grab; }
-.gallery button,.award button,#zoom-in,.lightbox.loaded { --mouse-tool: zoom-in; }
+.gallery button,.award button,.reel-screen,.chapter-image,#zoom-in,.lightbox.loaded { --mouse-tool: zoom-in; }
 .lightbox.can-pan { --mouse-tool: grab; }
 #zoom-out { --mouse-tool: zoom-out; }
 #zoom-fit { --mouse-tool: fit; }

@@ -92,40 +92,6 @@ details[open]:not(.folded) > summary::before {transform:rotate(90deg);}
 .inventory .tags,.inventory p {margin:.75rem 0 0;}
 .inventory .tags span {border:1px solid var(--edge);padding:0.25rem 0.5rem;color:var(--soft);font:.7rem var(--mono);}
 .inventory p {font-size:.86rem;color:var(--soft);}
-.crt {background-image:repeating-linear-gradient(transparent 0 3px,color-mix(in srgb,var(--green) 4%,transparent) 3px 4px);}
-.terminal-hint {padding:0.875rem 1.25rem;color:var(--muted);border-bottom:1px dashed var(--line);}
-.terminal-hint kbd {font:inherit;}
-.chat-panel .messages {block-size:clamp(10lh,42dvh,23lh);max-block-size:55dvh;padding:1.375rem;}
-.messages .message,.messages .message.user {max-width:100%;width:100%;margin:0 0 1.25rem;}
-.messages .message p {background:transparent;color:var(--ink);border:0;border-radius:0;padding:0;font:.86rem/1.8 var(--mono);}
-.messages .speaker {color:var(--green);text-transform:none;letter-spacing:.02em;font-size:.72rem;}
-.messages .user .speaker {color:var(--muted);}
-.crt .suggestions button {background:var(--surface);color:var(--soft);border-color:var(--edge);}
-#chat-form {background:var(--surface);font-family:var(--mono);}
-#chat-form .prompt-glyph {font-size:.75rem;}
-#chat-form input {font: .82rem var(--mono);}
-#journey {container: journey / inline-size; margin:2.5rem 0 4rem;}
-.journey-pin {background:var(--surface);}
-.journey-bar {border:0;border-bottom:1px solid var(--line);background:var(--raised);}
-#chapter-nav button[aria-current="step"] {background:var(--green);color:var(--bg);border-color:var(--green);}
-#timeline {margin:0;}
-.school {display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);padding:clamp(1rem,3vw,2.5rem);gap:clamp(1.125rem,3vw,2.8125rem);align-items:center;scroll-margin-top:10px;}
-.school>div {min-width:0;}
-.chapter-cover {--contour-origin:85% 88%;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;min-block-size:clamp(10em,20vi,18em);overflow:hidden;padding:clamp(1.125rem,2.7vw,2.625rem);background:repeating-radial-gradient(ellipse farthest-corner at var(--contour-origin),transparent 0 .45em,#72d99131 .5em .56em,transparent .61em 1.18em),#10261b;color:#dff8dc;border:1px solid #44624c;}
-.school:nth-child(2) .chapter-cover {--contour-origin:18% 105%;}
-.school:nth-child(3) .chapter-cover {--contour-origin:95% 8%;}
-.chapter-cover strong {max-inline-size:100%;text-wrap:balance;overflow-wrap:anywhere;font-size:clamp(1.9rem,3.2vw,3.4rem);line-height:1;letter-spacing:-.055em;}
-.chapter-cover .meta {color:#9fe7aa;}
-.chapter-tags {margin:0 0 1rem;}
-.school details {margin-top:1rem;}
-.school li {font-size:.89rem;}
-.journey-progress {block-size:.2em;background:var(--line);}
-.journey-progress i {display:block;height:100%;background:var(--green);transform:scaleX(var(--journey-progress,0));transform-origin:left;}
-.horizontal .journey-pin {position:sticky;top:0.75rem;}
-.horizontal #timeline {display:flex;overflow:hidden;}
-.horizontal .school {flex:0 0 100%;min-width:0;border:0;}
-.horizontal .chapter-cover {min-block-size:clamp(12em,43dvh,29em);}
-.horizontal .journey-pin {top:clamp(0.75rem,6vh,3.4375rem);}
 .preferences-panel {inline-size:min(100%,76ch);}
 .preferences-panel fieldset,.setting-row {margin:0;border:0;padding:1.375rem clamp(1rem,3vw,2rem);}
 .preferences-panel fieldset {min-inline-size:0;padding-block-start:.6em;}
@@ -180,13 +146,6 @@ nav a,.text-link,.contact-email,.socials a,.foot a,.green,.quiet,.micro,.lead,.s
   #selected .card-image {grid-row:auto;aspect-ratio:2;}
   #selected .card-copy {padding:clamp(1em,4cqi,2em);gap:.6rem;}
   #selected .card-bottom {margin:0 clamp(1em,4cqi,2em) .5em;}
-}
-@container journey (inline-size < 48em) {
-  .school {grid-template-columns:minmax(0,1fr);}
-  .chapter-cover {min-block-size:clamp(8em,28cqi,12em);}
-}
-@container journey (inline-size >= 53em) {
-  .journey-pin {--allow-horizontal:1;}
 }
 @media (pointer:coarse) {
   .menu-toggle,.model-tools label,.model-tools button,.deck-controls button,#chapter-nav button,

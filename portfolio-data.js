@@ -5,8 +5,9 @@ const EDUCATION_DATA = [
         commit: 'a1b2c3d',
         period: '2017 — 2021',
         institution: 'Boon Lay Garden Primary School',
+        stage: 'Primary',
         degree: 'Primary Education',
-        desc: 'First exposure to computers and logical thinking through Scratch programming.',
+        desc: 'Scratch was my first programming environment. I learned how a loop, a condition and a few instructions could turn a still character into a game.',
         achievements: [
             'Learned basic computational thinking and logic',
             'Built interactive games and animations with Scratch',
@@ -18,8 +19,9 @@ const EDUCATION_DATA = [
         commit: 'e4f5g6h',
         period: '2021 — 2024',
         institution: 'Yuan Ching Secondary School',
+        stage: 'Secondary',
         degree: 'Secondary Education (O-Levels)',
-        desc: 'Discovered passion for game development. Built first real game project and began learning structured programming.',
+        desc: 'I built a 2D accounting game in Scratch, then started learning Unity, C# and Blender on my own. Programming gave me a way to teach through play.',
         achievements: [
             'Learned core programming concepts and OOP',
             'Built a 2D educational accounting game in Scratch',
@@ -33,8 +35,9 @@ const EDUCATION_DATA = [
         commit: 'a7d8e9f',
         period: '2024 — Present',
         institution: 'Nanyang Polytechnic',
+        stage: 'Polytechnic',
         degree: 'Diploma in Game Development & Technology',
-        desc: 'Enrolled in a rigorous game development programme covering engine programming, gameplay systems, XR design, console development, and interactive media.',
+        desc: 'I moved from scripting characters to building the systems behind them. My coursework has taken me through OpenGL rendering, multiplayer gameplay, XR and console development.',
         achievements: [
             'Mastered Unity Engine and C# scripting',
             'Introduced to graphics programming and OpenGL fundamentals',
